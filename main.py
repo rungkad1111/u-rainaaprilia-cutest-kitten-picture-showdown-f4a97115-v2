@@ -41,6 +41,15 @@ def main():
         )
         return 1
     size = dest.stat().st_size
+    # Gate sanity: the entry must be a whole JPEG under the 1 MiB cap.
+    with open(dest, "rb") as f:
+        magic = f.read(2)
+    if magic != b"\xff\xd8":
+        print("output is not a JPEG (bad magic bytes)", file=sys.stderr)
+        return 1
+    if size > 1_048_576:
+        print(f"output too large: {size} bytes > 1 MiB", file=sys.stderr)
+        return 1
     print(f"wrote {dest} ({size} bytes, sha256 {actual})")
     return 0
 
